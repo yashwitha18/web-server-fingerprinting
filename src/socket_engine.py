@@ -81,6 +81,9 @@ def scan_target(host, timeout=5):
     return result
 
 if __name__ == "__main__":
-    result = scan_target("example.com")
-    print(result)
+    targets = ["example.com", "google.com"]
+
+    for t in targets:
+        result = scan_target(t)
+        print(result)
 
