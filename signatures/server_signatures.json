@@ -1,0 +1,10 @@
+{
+    "Apache/(\\d+\\.\\d+[\\.\\d]*)": "Apache HTTP Server",
+    "nginx/(\\d+\\.\\d+[\\.\\d]*)": "Nginx",
+    "Microsoft-IIS/(\\d+\\.\\d+)": "Microsoft IIS",
+    "LiteSpeed": "LiteSpeed",
+    "cloudflare": "Cloudflare",
+    "openresty/(\\d+\\.\\d+[\\.\\d]*)": "OpenResty",
+    "ProFTPD\\s([\\d\\.]+)": "ProFTPD",
+    "vsftpd\\s([\\d\\.]+)": "vsftpd"
+}
