@@ -1,6 +1,10 @@
 import socket
 import ssl
 
+<<<<<<< Updated upstream
+=======
+
+>>>>>>> Stashed changes
 def grab_http_banner(host, port=80, timeout=5):
     try:
         request = f"HEAD / HTTP/1.0\r\nHost: {host}\r\nConnection: close\r\n\r\n"
@@ -25,6 +29,10 @@ def grab_https_banner(host, port=9090, timeout=5):
     try:
         request = f"HEAD / HTTP/1.0\r\nHost: {host}\r\nConnection: close\r\n\r\n"
         context = ssl.create_default_context()
+<<<<<<< Updated upstream
+=======
+
+>>>>>>> Stashed changes
         with socket.create_connection((host, port), timeout=timeout) as sock:
             with context.wrap_socket(sock, server_hostname=host) as ssock:
                 ssock.sendall(request.encode())
@@ -77,6 +85,7 @@ def scan_target(host, timeout=5):
         return result
 
     result["protocol"] = "NONE"
+<<<<<<< Updated upstream
     result["raw_response"] = "ERROR: Could not connect on HTTP, HTTPS, or FTP"
     return result
 
@@ -87,3 +96,12 @@ if __name__ == "__main__":
         result = scan_target(t)
         print(result)
 
+=======
+    result["raw_response"] = "ERROR: Could not connect"
+    return result
+
+
+# Optional test
+if __name__ == "__main__":
+    print(scan_target("example.com"))
+>>>>>>> Stashed changes
