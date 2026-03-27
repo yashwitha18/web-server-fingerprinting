@@ -1,3 +1,4 @@
+import ssl
 import argparse
 import socket
 import json
@@ -6,10 +7,17 @@ from tabulate import tabulate
 
 def run_scan(targets, server_host="127.0.0.1", server_port=9090, output_file=None):
     try:
-        # 🔌 Create TCP client socket
-        client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-        client.connect((server_host, server_port))
+        # 🔐 Create SSL context (skip verification for self-signed cert)
+        context = ssl._create_unverified_context()
 
+        # 🔌 Create TCP socket
+        client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+
+        # 🔐 Wrap socket with SSL
+        client = context.wrap_socket(client, server_hostname=server_host)
+
+         # 🔗 Connect to server
+        client.connect((server_host, server_port))
         # 📤 Send targets to server
         request = ",".join(targets)
         client.sendall(request.encode())

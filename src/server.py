@@ -1,7 +1,8 @@
+import ssl
 import socket
 import threading
 import json
-import ssl
+ 
 
 from socket_engine import scan_target
 from fingerprinter import identify_server
@@ -45,17 +46,32 @@ def handle_client(conn, addr):
 
 
 def start_server():
+    # 🔐 Create SSL context
+    context = ssl.create_default_context(ssl.Purpose.CLIENT_AUTH)
+    context.load_cert_chain(certfile="cert.pem", keyfile="key.pem")
+
+    # 🔌 Create normal socket
     server_socket = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     server_socket.bind((HOST, PORT))
     server_socket.listen(5)
 
-    print(f"[*] Server listening on {HOST}:{PORT}")
+    print(f"[*] Server listening on {HOST}:{PORT} (TLS Enabled)")
 
     while True:
         conn, addr = server_socket.accept()
 
-        thread = threading.Thread(target=handle_client, args=(conn, addr))
-        thread.start()
+        try:
+            # 🔐 Wrap each client connection with SSL
+            secure_conn = context.wrap_socket(conn, server_side=True)
+
+            thread = threading.Thread(
+                target=handle_client,
+                args=(secure_conn, addr)
+            )
+            thread.start()
+
+        except ssl.SSLError as e:
+            print(f"[!] SSL error: {e}")
 
 
 if __name__ == "__main__":
