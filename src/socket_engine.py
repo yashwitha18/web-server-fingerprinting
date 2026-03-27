@@ -1,10 +1,6 @@
 import socket
 import ssl
 
-<<<<<<< Updated upstream
-=======
-
->>>>>>> Stashed changes
 def grab_http_banner(host, port=80, timeout=5):
     try:
         request = f"HEAD / HTTP/1.0\r\nHost: {host}\r\nConnection: close\r\n\r\n"
@@ -27,22 +23,25 @@ def grab_http_banner(host, port=80, timeout=5):
 
 def grab_https_banner(host, port=9090, timeout=5):
     try:
-        request = f"HEAD / HTTP/1.0\r\nHost: {host}\r\nConnection: close\r\n\r\n"
-        context = ssl.create_default_context()
-<<<<<<< Updated upstream
-=======
+        request = host  # send target to server
 
->>>>>>> Stashed changes
+        context = ssl.create_default_context()
+        context.check_hostname = False
+        context.verify_mode = ssl.CERT_NONE
+
         with socket.create_connection((host, port), timeout=timeout) as sock:
             with context.wrap_socket(sock, server_hostname=host) as ssock:
                 ssock.sendall(request.encode())
+
                 response = b""
                 while True:
                     chunk = ssock.recv(4096)
                     if not chunk:
                         break
                     response += chunk
+
         return response.decode(errors="replace")
+
     except ssl.SSLError as e:
         return f"ERROR: SSL failed - {e}"
     except socket.timeout:
@@ -85,7 +84,6 @@ def scan_target(host, timeout=5):
         return result
 
     result["protocol"] = "NONE"
-<<<<<<< Updated upstream
     result["raw_response"] = "ERROR: Could not connect on HTTP, HTTPS, or FTP"
     return result
 
@@ -96,12 +94,3 @@ if __name__ == "__main__":
         result = scan_target(t)
         print(result)
 
-=======
-    result["raw_response"] = "ERROR: Could not connect"
-    return result
-
-
-# Optional test
-if __name__ == "__main__":
-    print(scan_target("example.com"))
->>>>>>> Stashed changes
