@@ -21,7 +21,7 @@ def grab_http_banner(host, port=80, timeout=5):
         return f"ERROR: {e}"
 
 
-def grab_https_banner(host, port=443, timeout=5):
+def grab_https_banner(host, port=9090, timeout=5):
     try:
         request = f"HEAD / HTTP/1.0\r\nHost: {host}\r\nConnection: close\r\n\r\n"
         context = ssl.create_default_context()
