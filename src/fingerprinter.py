@@ -2,7 +2,7 @@ import re
 import json
 import os
 
-# Load signature database safely
+# 📂 Load signature database safely
 SIG_FILE = os.path.join(
     os.path.dirname(__file__),
     "../signatures/server_signatures.json"
@@ -36,6 +36,7 @@ def extract_version_from_server(server_header):
     if "/" in server_header:
         parts = server_header.split("/", 1)
         return parts[0], parts[1]
+
     return server_header, "Unknown"
 
 
@@ -43,45 +44,55 @@ def identify_server(raw_response):
     result = {
         "server": "Unknown",
         "version": "N/A",
-        "status": "Not Identified"
+        "status": "Not Identified",
+        "confidence": "Low"
     }
 
     # ❌ Connection failed
     if not raw_response or raw_response.startswith("ERROR"):
         result["status"] = "Connection Failed"
+        result["confidence"] = "Low"
         return result
 
     headers = extract_headers(raw_response)
     server_header = headers.get("server", "")
     full_text = raw_response
 
-    # 🔍 Signature-based detection
+    # 🔍 Signature-based detection (HIGH accuracy)
     for pattern, server_name in SIGNATURES.items():
         match = re.search(pattern, full_text, re.IGNORECASE)
 
         if match:
             result["server"] = server_name
 
+            # Extract version if available
             if match.lastindex:
                 result["version"] = match.group(1)
 
-            result["status"] = "Identified"
+            result["status"] = "Identified (Signature Match)"
+            result["confidence"] = "High"
             return result
 
-    # ⚡ X-Powered-By fallback
+    # ⚡ X-Powered-By fallback (MEDIUM accuracy)
     if "x-powered-by" in headers:
         result["server"] = headers["x-powered-by"]
-        result["status"] = "Partial (X-Powered-By)"
+        result["status"] = "Partially Identified (X-Powered-By)"
+        result["confidence"] = "Medium"
         return result
 
-    # 🌐 Server header fallback (IMPORTANT IMPROVEMENT)
+    # 🌐 Server header fallback (MEDIUM accuracy)
     if server_header:
         name, version = extract_version_from_server(server_header)
 
         result["server"] = name
         result["version"] = version
-        result["status"] = "Partial (Server Header)"
+        result["status"] = "Partially Identified (Server Header)"
+        result["confidence"] = "Medium"
         return result
+
+    # ❌ Nothing detected
+    result["status"] = "Unknown Service"
+    result["confidence"] = "Low"
 
     return result
 

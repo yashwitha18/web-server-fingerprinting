@@ -28,7 +28,6 @@ def grab_https_banner(host, port=443, timeout=5):
     try:
         request = f"HEAD / HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n"
 
-        # Better TLS context
         context = ssl.create_default_context()
 
         with socket.create_connection((host, port), timeout=timeout) as sock:
@@ -57,6 +56,7 @@ def grab_ftp_banner(host, port=21, timeout=5):
     try:
         with socket.create_connection((host, port), timeout=timeout) as sock:
             banner = sock.recv(1024)
+
         return banner.decode(errors="replace")
 
     except socket.timeout:
@@ -69,13 +69,15 @@ def scan_target(host, timeout=5):
     result = {
         "host": host,
         "protocol": None,
+        "port": None,
         "raw_response": None
     }
 
-    # 🔐 Try HTTPS first (most common)
+    # 🔐 Try HTTPS first
     https_resp = grab_https_banner(host, timeout=timeout)
     if not https_resp.startswith("ERROR"):
         result["protocol"] = "HTTPS"
+        result["port"] = 443
         result["raw_response"] = https_resp
         return result
 
@@ -83,6 +85,7 @@ def scan_target(host, timeout=5):
     http_resp = grab_http_banner(host, timeout=timeout)
     if not http_resp.startswith("ERROR"):
         result["protocol"] = "HTTP"
+        result["port"] = 80
         result["raw_response"] = http_resp
         return result
 
@@ -90,11 +93,13 @@ def scan_target(host, timeout=5):
     ftp_resp = grab_ftp_banner(host, timeout=timeout)
     if not ftp_resp.startswith("ERROR"):
         result["protocol"] = "FTP"
+        result["port"] = 21
         result["raw_response"] = ftp_resp
         return result
 
-    # ❌ Nothing worked
+    # ❌ No service detected
     result["protocol"] = "NONE"
+    result["port"] = None
     result["raw_response"] = "ERROR: No service detected"
 
     return result
